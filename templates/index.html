@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoL Champions Stats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body class="bg-dark-blue text-text-color font-sans m-0 p-0">
+
+    <nav
+        class="bg-medium-blue border-b-2 border-gold py-4 px-4 md:px-8 flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <!-- Logo / Title Place holder or just empty on Mobile if not needed, but usually we want something. 
+             The original didn't have a logo in nav, just links. 
+             So we'll put the hamburger and maybe keep links hidden. -->
+
+        <div class="flex items-center justify-between w-full md:w-auto">
+            <!-- Mobile Menu Button -->
+            <button id="menu-btn"
+                class="md:hidden text-gold border border-gold p-1 px-3 rounded cursor-pointer hover:bg-gold hover:text-dark-blue">
+                ☰ Menú
+            </button>
+        </div>
+
+        <!-- Links Container -->
+        <div id="nav-content"
+            class="hidden w-full md:flex md:w-auto md:items-center md:justify-between md:grow mt-4 md:mt-0 flex-col md:flex-row gap-4">
+
+            <!-- Main Links -->
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="/match-history"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Registro
+                    de partidas</a>
+                <a href="/"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    en general</a>
+                <a href="/favorites"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    favoritos</a>
+                <a href="/friends"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Amigos</a>
+                <a href="/profile"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Perfil</a>
+            </div>
+
+            <!-- User Section -->
+            <div
+                class="flex flex-col md:flex-row items-center gap-4 border-t md:border-t-0 border-gold/30 pt-4 md:pt-0">
+                {% if session.user_id %}
+                <span class="text-sm text-gray-400">| {{ session.username }} |</span>
+                <a href="/logout" class="text-loss-border hover:underline text-sm font-bold">Cerrar Sesión</a>
+                {% else %}
+                <a href="/login" class="text-gold hover:underline text-sm font-bold">Entrar</a>
+                <a href="/register" class="text-gold hover:underline text-sm font-bold">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.getElementById('menu-btn').addEventListener('click', function () {
+            const nav = document.getElementById('nav-content');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        });
+    </script>
+
+    <div class="text-center p-8 bg-gradient-to-b from-medium-blue to-dark-blue">
+        <h1 class="text-2xl font-bold uppercase mb-4 text-gold">Explorador de la Grieta</h1>
+        <form action="/" method="GET" class="flex justify-center gap-2">
+            <input type="text" name="search" placeholder="Buscar campeón por nombre..."
+                value="{{ request.args.get('search', '') }}"
+                class="p-2.5 w-[300px] bg-input-bg border border-gold text-white focus:outline-none">
+            <button type="submit"
+                class="py-2.5 px-5 bg-gold border-none cursor-pointer font-bold hover:bg-gold-hover transition-colors">Buscar</button>
+        </form>
+    </div>
+
+    <!-- NUEVA BARRA DE FILTRADO POR ROL -->
+    <div class="bg-medium-blue p-4 text-center border-b border-border-color flex justify-center gap-4 flex-wrap">
+        <a href="/"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if not request.args.get('role') %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Todos</a>
+        <a href="/?role=Fighter"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Fighter' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Luchadores</a>
+        <a href="/?role=Tank"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Tank' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Tanques</a>
+        <a href="/?role=Mage"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Mage' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Magos</a>
+        <a href="/?role=Assassin"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Assassin' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Asesinos</a>
+        <a href="/?role=Marksman"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Marksman' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Tiradores</a>
+        <a href="/?role=Support"
+            class="bg-black/80 border border-gold text-gold px-4 py-2 no-underline uppercase text-xs font-bold transition duration-300 cursor-pointer hover:bg-gold hover:text-dark-blue hover:shadow-[0_0_10px_rgba(200,170,110,0.4)] {% if request.args.get('role') == 'Support' %}bg-gold text-dark-blue shadow-[0_0_10px_rgba(200,170,110,0.4)]{% endif %}">Soportes</a>
+    </div>
+
+    <div class="max-w-6xl mx-auto p-5">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="p-2.5 bg-[#1e2328] border-l-4 border-gold mb-5">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <h2 class="text-xl font-bold uppercase mb-4 text-gold">
+            {% if is_favorites_page %}
+            Tus Campeones Favoritos
+            {% else %}
+            Todos los Campeones
+            {% endif %}
+        </h2>
+
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] md:gap-6">
+            {% for champ in champions %}
+            <div
+                class="bg-medium-blue border border-border-color p-2 md:p-4 text-center transition duration-300 relative overflow-hidden group hover:-translate-y-2.5 hover:border-gold">
+                <img src="{{ url_for('static', filename='img/champions/' + champ.image_url) }}" alt="{{ champ.name }}"
+                    class="w-full h-auto border-2 border-gold mb-2 md:mb-4">
+
+                <h3 class="my-1 md:my-2.5 text-gold uppercase font-bold text-sm md:text-lg truncate">{{ champ.name }}
+                </h3>
+                <p class="italic text-xs md:text-sm mb-1 md:mb-2.5 text-[#a0a0a0] truncate">{{ champ.title }}</p>
+
+                <span class="text-[0.65rem] md:text-xs bg-[#1e2328] px-1 md:px-2 py-0.5 rounded text-bright-blue">{{
+                    champ.role }}</span>
+                <br>
+                <small class="text-[#666] text-[0.65rem] md:text-xs">Recurso: {{ champ.recurso }}</small>
+
+                {% if session.user_id and not is_favorites_page %}
+                <br>
+                <a href="/add_favorite/{{ champ.id }}"
+                    class="inline-block mt-2 md:mt-4 px-2 md:px-4 py-1 md:py-2 bg-transparent border border-gold text-gold no-underline text-[0.65rem] md:text-xs font-bold transition duration-300 hover:bg-gold hover:text-dark-blue">
+                    ⭐ <span class="hidden md:inline">AÑADIR A FAVORITOS</span><span class="md:hidden">FAV</span>
+                </a>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="col-span-2 text-center py-4">No se encontraron campeones en esta categoría.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+
+</html>

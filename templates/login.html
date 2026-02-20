@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Acceso a la Grieta</title>
+    <style>
+        body { background: #010a13; color: #f0e6d2; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-box { background: #091428; border: 1px solid #c89b3c; padding: 40px; width: 300px; text-align: center; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        h2 { color: #c8aa6e; text-transform: uppercase; letter-spacing: 2px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #1e2328; border: 1px solid #5b5a56; color: white; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #c89b3c; border: none; color: #010a13; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        button:hover { background: #f0e6d2; }
+        a { color: #0089ff; text-decoration: none; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Iniciar Sesión</h2>
+        <form action="/login" method="POST">
+            <input type="text" name="username" placeholder="USUARIO" required>
+            <input type="password" name="password" placeholder="CONTRASEÑA" required>
+            <button type="submit">Entrar</button>
+        </form>
+        <p>¿Nuevo en la app? <a href="/register">Regístrate ahora</a></p>
+    </div>
+</body>
+</html>

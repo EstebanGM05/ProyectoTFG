@@ -1,0 +1,16 @@
+{
+  "name": "pythonapilol",
+  "version": "1.0.0",
+  "description": "",
+  "main": "tailwind.config.js",
+  "scripts": {
+    "build:css": "npx tailwindcss -i ./static/css/input.css -o ./static/css/estilos.css",
+    "watch:css": "npx tailwindcss -i ./static/css/input.css -o ./static/css/estilos.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tailwindcss": "^3.4.1"
+  }
+}

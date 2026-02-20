@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Usuario - LoL Stats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body class="bg-dark-blue text-text-color font-sans m-0 p-0">
+
+    <!-- Navbar -->
+    <nav
+        class="bg-medium-blue border-b-2 border-gold py-4 px-4 md:px-8 flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center justify-between w-full md:w-auto">
+            <button id="menu-btn"
+                class="md:hidden text-gold border border-gold p-1 px-3 rounded cursor-pointer hover:bg-gold hover:text-dark-blue">
+                ☰ Menú
+            </button>
+        </div>
+
+        <div id="nav-content"
+            class="hidden w-full md:flex md:w-auto md:items-center md:justify-between md:grow mt-4 md:mt-0 flex-col md:flex-row gap-4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="/match-history"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Registro
+                    de partidas</a>
+                <a href="/"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    en general</a>
+                <a href="/favorites"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    favoritos</a>
+                <a href="/friends"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Amigos</a>
+                <a href="/profile"
+                    class="text-white border-b-2 border-gold no-underline font-bold uppercase text-sm transition duration-300">Perfil</a>
+            </div>
+
+            <div
+                class="flex flex-col md:flex-row items-center gap-4 border-t md:border-t-0 border-gold/30 pt-4 md:pt-0">
+                <span class="text-sm text-gray-400">| {{ user.username }} |</span>
+                <a href="/logout" class="text-loss-border hover:underline text-sm font-bold">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.getElementById('menu-btn').addEventListener('click', function () {
+            const nav = document.getElementById('nav-content');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        });
+    </script>
+
+    <div class="max-w-5xl mx-auto p-8">
+        <h1 class="text-3xl font-bold text-gold mb-8 text-center uppercase">Mi Perfil</h1>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="p-4 bg-[#1e2328] border-l-4 border-gold mb-6 text-white text-center">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Profile Picture Header -->
+        <div class="flex flex-col items-center mb-8">
+            {% if user.profile_picture and user.profile_picture != 'default.png' %}
+            <img src="{{ url_for('static', filename='img/champions/' + user.profile_picture) }}" alt="Foto de perfil"
+                class="w-28 h-28 rounded-full border-4 border-gold object-cover shadow-lg shadow-gold/30 mb-3">
+            <p class="text-gray-400 text-sm">Campeón seleccionado: <span class="text-gold font-bold">{{
+                    user.profile_picture.replace('.png','') }}</span></p>
+            {% else %}
+            <div
+                class="w-28 h-28 rounded-full border-4 border-gray-600 bg-[#1e2328] flex items-center justify-center mb-3">
+                <span class="text-4xl">🎮</span>
+            </div>
+            <p class="text-gray-500 text-sm">Sin foto de perfil</p>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+
+            <!-- Public Info Section -->
+            <div class="bg-medium-blue p-6 border border-gold shadow-lg">
+                <h2 class="text-xl text-gold mb-6 font-bold uppercase border-b border-gray-700 pb-2">Información Pública
+                </h2>
+
+                <form action="/profile" method="POST" class="flex flex-col gap-4">
+                    <input type="hidden" name="action" value="update_info">
+
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1 uppercase">Usuario de la Web</label>
+                        <input type="text" name="username" value="{{ user.username }}" required
+                            class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1 uppercase">Correo Electrónico</label>
+                        <input type="email" name="email" value="{{ user.email or '' }}" placeholder="ejemplo@correo.com"
+                            class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="flex flex-col w-2/3">
+                            <label class="text-xs text-gray-400 mb-1 uppercase">Riot ID (LoL Name)</label>
+                            <input type="text" name="riot_name" value="{{ user.riot_name or '' }}"
+                                placeholder="Ej: Hide on bush"
+                                class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                        </div>
+                        <div class="flex flex-col w-1/3">
+                            <label class="text-xs text-gray-400 mb-1 uppercase">Tag (#)</label>
+                            <input type="text" name="riot_tag" value="{{ user.riot_tag or '' }}" placeholder="KR1"
+                                class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="mt-4 py-3 px-6 bg-gold text-dark-blue font-bold uppercase hover:bg-white transition duration-300">
+                        Guardar Cambios
+                    </button>
+                </form>
+            </div>
+
+            <!-- Security Section -->
+            <div class="bg-medium-blue p-6 border border-gray-600 shadow-lg">
+                <h2 class="text-xl text-white mb-6 font-bold uppercase border-b border-gray-700 pb-2">Seguridad</h2>
+
+                <form action="/profile" method="POST" class="flex flex-col gap-4 mb-8">
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1 uppercase">Contraseña Actual</label>
+                        <input type="password" name="current_password" required
+                            class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-400 mb-1 uppercase">Nueva Contraseña</label>
+                        <input type="password" name="new_password" required
+                            class="p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                    </div>
+
+                    <button type="submit"
+                        class="mt-2 py-3 px-6 bg-gray-700 text-white font-bold uppercase hover:bg-gray-600 transition duration-300 border border-gray-500">
+                        Actualizar Contraseña
+                    </button>
+                </form>
+
+                <div class="border-t border-red-900/50 pt-6 mt-6">
+                    <h3 class="text-red-500 font-bold uppercase mb-2">Zona de Peligro</h3>
+                    <p class="text-gray-500 text-sm mb-4">Una vez que elimines tu cuenta, no hay vuelta atrás. Por
+                        favor, asegúrate.</p>
+
+                    <form action="/delete_account" method="POST"
+                        onsubmit="return confirm('¿ESTÁS SEGURO? Esta acción borrará permanentemente tu cuenta y todos tus datos. No se puede deshacer.');">
+                        <button type="submit"
+                            class="py-2 px-4 bg-red-900/50 text-red-400 border border-red-900 hover:bg-red-900 hover:text-white transition duration-300 text-sm font-bold uppercase w-full">
+                            Eliminar Cuenta
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Champion Selector Section -->
+        {% if champions %}
+        <div class="bg-medium-blue border border-gold/50 shadow-lg p-6">
+            <h2 class="text-xl text-gold mb-2 font-bold uppercase border-b border-gray-700 pb-2">
+                🏆 Elegir Foto de Perfil (Campeón)
+            </h2>
+            <p class="text-gray-400 text-sm mb-4">Selecciona un campeón para usarlo como tu foto de perfil.</p>
+
+            <!-- Search filter -->
+            <input type="text" id="champ-search" placeholder="🔍 Buscar campeón..."
+                class="w-full mb-4 p-3 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none"
+                oninput="filterChampions(this.value)">
+
+            <!-- Champions grid -->
+            <div id="champ-grid" class="grid gap-1 max-h-96 overflow-y-auto pr-1"
+                style="grid-template-columns: repeat(auto-fill, 44px);">
+                {% for champ in champions %}
+                <form action="/profile" method="POST" class="champ-item" data-name="{{ champ.name.lower() }}"
+                    style="display: contents;">
+                    <input type="hidden" name="action" value="set_profile_champion">
+                    <input type="hidden" name="champ_image" value="{{ champ.image_url }}">
+                    <button type="submit" title="{{ champ.name }}"
+                        class="relative group overflow-hidden {% if user.profile_picture == champ.image_url %}ring-2 ring-gold{% endif %}"
+                        style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <img src="{{ url_for('static', filename='img/champions/' + champ.image_url) }}"
+                            alt="{{ champ.name }}" style="width: 44px; height: 44px; object-fit: cover; display: block;"
+                            class="transition duration-200 {% if user.profile_picture == champ.image_url %}brightness-110{% else %}brightness-60 group-hover:brightness-100{% endif %}">
+                        {% if user.profile_picture == champ.image_url %}
+                        <div class="absolute inset-0 border-2 border-gold pointer-events-none"></div>
+                        {% endif %}
+                        <div
+                            class="absolute bottom-0 left-0 right-0 bg-black/80 text-white text-[7px] text-center py-px opacity-0 group-hover:opacity-100 transition duration-150 truncate px-0.5">
+                            {{ champ.name }}
+                        </div>
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+            <p id="no-results" class="text-gray-500 text-sm text-center mt-4 hidden">No se encontraron campeones.</p>
+        </div>
+        {% else %}
+        <div class="bg-medium-blue border border-gold/30 p-6 text-center">
+            <p class="text-gray-400">No hay campeones en la base de datos.</p>
+            <p class="text-gray-500 text-sm mt-1">Ve a <a href="/update-db/es_ES"
+                    class="text-gold hover:underline">Actualizar DB</a> para cargar los campeones.</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function filterChampions(query) {
+            const items = document.querySelectorAll('.champ-item');
+            const lower = query.toLowerCase();
+            let visible = 0;
+            items.forEach(item => {
+                const name = item.dataset.name;
+                if (name.includes(lower)) {
+                    item.style.display = '';
+                    visible++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            document.getElementById('no-results').classList.toggle('hidden', visible > 0);
+        }
+    </script>
+
+</body>
+
+</html>

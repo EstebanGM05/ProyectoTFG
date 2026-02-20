@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Amigos - LoL Stats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <!-- Tailwind CSS (via CDN for simplicity if not built, matching other templates style) -->
+    <!-- Assuming tailwind is integrated via static/css/estilos.css or similar, checking index.html uses classes directly. -->
+</head>
+
+<body class="bg-dark-blue text-text-color font-sans m-0 p-0">
+
+    <!-- Navbar (Copied from index.html for consistency) -->
+    <nav
+        class="bg-medium-blue border-b-2 border-gold py-4 px-4 md:px-8 flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center justify-between w-full md:w-auto">
+            <button id="menu-btn"
+                class="md:hidden text-gold border border-gold p-1 px-3 rounded cursor-pointer hover:bg-gold hover:text-dark-blue">
+                ☰ Menú
+            </button>
+        </div>
+
+        <div id="nav-content"
+            class="hidden w-full md:flex md:w-auto md:items-center md:justify-between md:grow mt-4 md:mt-0 flex-col md:flex-row gap-4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="/match-history"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Registro
+                    de partidas</a>
+                <a href="/"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    en general</a>
+                <a href="/favorites"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Campeones
+                    favoritos</a>
+                <a href="/friends"
+                    class="text-white border-b-2 border-gold no-underline font-bold uppercase text-sm transition duration-300">Amigos</a>
+                <a href="/profile"
+                    class="text-gold no-underline font-bold uppercase text-sm transition duration-300 hover:text-white">Perfil</a>
+            </div>
+
+            <div
+                class="flex flex-col md:flex-row items-center gap-4 border-t md:border-t-0 border-gold/30 pt-4 md:pt-0">
+                {% if session.user_id %}
+                <span class="text-sm text-gray-400">| {{ session.username }} |</span>
+                <a href="/logout" class="text-loss-border hover:underline text-sm font-bold">Cerrar Sesión</a>
+                {% else %}
+                <a href="/login" class="text-gold hover:underline text-sm font-bold">Entrar</a>
+                <a href="/register" class="text-gold hover:underline text-sm font-bold">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.getElementById('menu-btn').addEventListener('click', function () {
+            const nav = document.getElementById('nav-content');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        });
+    </script>
+
+    <div class="max-w-6xl mx-auto p-8">
+        <h1 class="text-3xl font-bold text-gold mb-6 text-center uppercase">Mis Amigos</h1>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="p-4 bg-[#1e2328] border-l-4 border-gold mb-6 text-white text-center">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Add Friend Form -->
+        <div class="bg-medium-blue p-6 border border-gold mb-8 shadow-lg max-w-4xl mx-auto">
+            <h2 class="text-xl text-gold mb-4 font-bold uppercase">Añadir Amigo</h2>
+            <form action="/friends" method="POST" class="flex flex-col md:flex-row gap-4 justify-center items-end">
+                <div class="flex flex-col w-full md:w-1/3">
+                    <label class="text-xs text-gray-400 mb-1 uppercase">Riot ID (Game Name)</label>
+                    <input type="text" name="name" placeholder="Ej: Hide on bush" required
+                        class="p-2 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                </div>
+                <div class="flex flex-col w-full md:w-1/4">
+                    <label class="text-xs text-gray-400 mb-1 uppercase">Tag (#)</label>
+                    <input type="text" name="tag" placeholder="Ej: KR1" required
+                        class="p-2 bg-[#0a0a0c] border border-gray-600 text-white focus:border-gold outline-none">
+                </div>
+                <button type="submit"
+                    class="w-full md:w-auto py-2 px-6 bg-gold text-dark-blue font-bold uppercase hover:bg-white transition duration-300">
+                    Añadir
+                </button>
+            </form>
+        </div>
+
+        <!-- Friends Grid -->
+        <div class="grid grid-cols-3 gap-3 md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] md:gap-6">
+            {% for friend in friends %}
+            <!-- Determine Color based on Role -->
+            {% set role_color = 'border-gray-500 shadow-gray-500/50' %}
+            {% set safe_role = friend.role|upper|trim %}
+            {% set role_text = friend.role %}
+
+            {% if safe_role == 'JUNGLE' %}
+            {% set role_bg = 'bg-gradient-to-br from-green-900/90 to-black' %}
+            {% set role_border = 'border-green-500' %}
+            {% set text_color = 'text-green-400' %}
+            {% elif safe_role == 'UTILITY' %}
+            {% set role_bg = 'bg-gradient-to-br from-blue-900/90 to-black' %}
+            {% set role_border = 'border-blue-500' %}
+            {% set text_color = 'text-blue-400' %}
+            {% set role_text = 'SOPORTE' %}
+            {% elif safe_role == 'TOP' %}
+            {% set role_bg = 'bg-gradient-to-br from-red-900/90 to-black' %}
+            {% set role_border = 'border-red-500' %}
+            {% set text_color = 'text-red-400' %}
+            {% elif safe_role == 'MIDDLE' or safe_role == 'MID' %}
+            {% set role_bg = 'bg-gradient-to-br from-orange-900/90 to-black' %}
+            {% set role_border = 'border-orange-500' %}
+            {% set text_color = 'text-orange-400' %}
+            {% set role_text = 'MID' %}
+            {% elif safe_role == 'BOTTOM' or safe_role == 'ADC' %}
+            {% set role_bg = 'bg-gradient-to-br from-pink-900/90 to-black' %}
+            {% set role_border = 'border-pink-500' %}
+            {% set text_color = 'text-pink-400' %}
+            {% set role_text = 'ADC' %}
+            {% else %}
+            {% set role_bg = 'bg-medium-blue' %}
+            {% set role_border = 'border-gray-500' %}
+            {% set text_color = 'text-gray-400' %}
+            {% endif %}
+
+            <div
+                class="relative group p-4 {{ role_bg }} border {{ role_border }} transition duration-300 transform hover:-translate-y-1 hover:shadow-lg flex flex-col items-center rounded-lg overflow-hidden h-full">
+
+                <!-- Role Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent pointer-events-none"></div>
+
+                <!-- Champion Image or Default -->
+                <div
+                    class="w-full aspect-square mb-3 relative overflow-hidden border border-gray-700 rounded shadow-md group-hover:border-gold transition-colors duration-300">
+                    {% if friend.last_champion and friend.last_champion != 'Unknown' %}
+                    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/{{ friend.last_champion }}_0.jpg"
+                        alt="{{ friend.last_champion }}"
+                        class="w-full h-full object-cover object-top hover:scale-110 transition duration-500">
+                    {% else %}
+                    <div class="w-full h-full bg-gray-800 flex items-center justify-center">
+                        <span class="text-4xl">❓</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h3
+                    class="text-lg font-bold text-white mb-0 truncate w-full text-center z-10 group-hover:text-gold transition-colors">
+                    {{ friend.name }}</h3>
+                <span class="text-xs text-gray-400 mb-2 z-10">#{{ friend.tag }}</span>
+
+                <!-- Role Label -->
+                <div
+                    class="px-2 py-0.5 border {{ role_border }} {{ text_color }} text-[10px] font-bold uppercase tracking-wider bg-black/60 rounded z-10">
+                    {{ role_text }}
+                </div>
+
+                <a href="/delete_friend/{{ friend.id }}"
+                    class="absolute top-2 right-2 text-white/50 hover:text-red-500 hover:bg-black/50 rounded-full w-6 h-6 flex items-center justify-center transition z-20"
+                    onclick="return confirm('¿Eliminar a este amigo?');">
+                    ×
+                </a>
+            </div>
+            {% else %}
+            <p class="col-span-full text-center text-gray-500 italic py-8">No tienes amigos añadidos aún viaja solo...
+                :(
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+
+</html>

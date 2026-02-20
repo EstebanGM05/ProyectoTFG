@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Partidas - LoL Champions</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Partidas - LoL Champions</title>
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body class="bg-dark-blue text-text-color font-sans anti-aliased m-0 p-0">
+
+    <nav class="bg-medium-blue border-b-2 border-gold py-4 px-4 md:px-8 flex flex-wrap justify-between items-center">
+        <!-- Mobile Menu Button -->
+        <div class="flex items-center justify-between w-full md:w-auto">
+            <button id="menu-btn"
+                class="md:hidden text-gold border border-gold p-1 px-3 rounded cursor-pointer hover:bg-gold hover:text-dark-blue">
+                ☰ Menú
+            </button>
+        </div>
+
+        <!-- Links Container -->
+        <div id="nav-content"
+            class="hidden w-full md:flex md:w-auto md:items-center md:justify-between md:grow mt-4 md:mt-0 flex-col md:flex-row gap-4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="/match-history"
+                    class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Registro
+                    de partidas</a>
+                <a href="/"
+                    class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Campeones
+                    en general</a>
+                <a href="/favorites"
+                    class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Campeones que juego</a>
+            </div>
+            <div>
+                <a href="/"
+                    class="text-gold no-underline text-sm font-bold uppercase hover:text-white transition-colors">VOLVER
+                    AL INICIO</a>
+            </div>
+        </div>
+    </nav>
+    <script>
+        document.getElementById('menu-btn').addEventListener('click', function () {
+            const nav = document.getElementById('nav-content');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        });
+    </script>
+
+    <div class="max-w-4xl mx-auto my-10 p-5">
+
+        <div class="bg-medium-blue p-8 border border-gold text-center mb-8 shadow-lg">
+            <h2 class="text-gold mt-0 text-2xl font-bold uppercase">Buscar Invocador (EUW)</h2>
+            <form method="POST">
+                <div class="flex flex-col sm:flex-row justify-center gap-2 mt-5">
+                    <input type="text" name="game_name" placeholder="Riot ID (ej. Faker)" required
+                        value="{{ player.game_name if player else '' }}"
+                        class="p-3 bg-input-bg border border-input-border text-white text-base focus:outline-none focus:border-gold w-full sm:w-auto">
+                    <input type="text" name="tag_line" placeholder="#TAG (ej. EUW)" required
+                        value="{{ player.tag_line if player else '' }}"
+                        class="p-3 bg-input-bg border border-input-border text-white text-base focus:outline-none focus:border-gold w-full sm:w-24">
+                    <button type="submit"
+                        class="px-6 py-3 bg-gold text-dark-blue font-bold text-base cursor-pointer hover:bg-gold-hover transition-colors uppercase border-none w-full sm:w-auto">BUSCAR</button>
+                </div>
+            </form>
+        </div>
+
+        {% if error %}
+        <div class="text-loss-border text-center mb-5 font-bold">{{ error }}</div>
+        {% endif %}
+
+        {% if matches %}
+        <h3 class="text-center text-gold text-xl font-bold mb-4">Últimas 10 Partidas</h3>
+        <ul class="list-none p-0">
+            {% for match in matches %}
+            <li
+                class="match-card flex flex-col mb-3 border border-border-color border-l-[5px] {% if match.win %}bg-win border-l-win-border{% else %}bg-loss border-l-loss-border{% endif %}">
+
+                <!-- Main Row -->
+                <div class="flex flex-col md:flex-row justify-between items-center w-full p-4 md:px-6">
+                    <!-- Champ Info & Image -->
+                    <div class="flex items-center gap-4 mb-4 md:mb-0 w-full md:w-auto">
+                        <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ match.championName }}.png"
+                            alt="{{ match.championName }}"
+                            class="w-[20%] md:w-16 h-auto rounded border-2 border-gold shadow-lg object-cover">
+
+                        <div class="text-left">
+                            <div class="font-bold text-lg text-gold leading-tight">{{ match.championName }}</div>
+                            <div class="text-xs font-normal text-gray-400 uppercase mt-0.5">{{ match.gameMode }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Result -->
+                    <div class="mb-4 md:mb-0">
+                        <span class="font-bold uppercase tracking-wide text-lg">
+                            {{ 'VICTORIA' if match.win else 'DERROTA' }}
+                        </span>
+                    </div>
+
+                    <!-- KDA & Medals -->
+                    <div class="text-center md:text-right flex flex-col items-center md:items-end">
+                        <span class="font-mono text-xl tracking-wider">{{ match.kills }} / {{ match.deaths }} / {{
+                            match.assists }}</span>
+                        <span class="text-xs text-gray-400 block mb-1">KDA: {{ match.kda }}</span>
+
+                        <div class="flex gap-1.5 mt-1 flex-wrap justify-center md:justify-end mb-2">
+                            {% for medal in match.medals %}
+                            {% set m_class = '' %}
+                            {% if medal == 'Killer' %}{% set m_class = 'bg-medal-killer text-black' %}
+                            {% elif medal == 'Feeder' %}{% set m_class = 'bg-medal-feeder text-white' %}
+                            {% elif medal == 'Asistente' %}{% set m_class = 'bg-medal-assist text-black' %}
+                            {% elif medal == 'Farmeador' %}{% set m_class = 'bg-medal-farm text-black' %}
+                            {% elif medal == 'Destructor' %}{% set m_class = 'bg-medal-destructor text-black' %}
+                            {% elif medal == 'Pentakill' %}{% set m_class = 'bg-pentakill text-white border border-white
+                            shadow-[0_0_5px_#ffcc00]' %}
+                            {% elif medal == 'PrimeraSangre' %}{% set m_class = 'bg-medal-firstblood text-white' %}
+                            {% elif medal == 'Inmortal' %}{% set m_class = 'bg-medal-immortal text-black' %}
+                            {% elif medal == 'Visionario' %}{% set m_class = 'bg-medal-visionary text-white' %}
+                            {% elif medal == 'Carry' %}{% set m_class = 'bg-medal-carry text-white font-black' %}
+                            {% endif %}
+                            <span
+                                class="text-[0.65rem] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight shadow-sm {{ m_class }}">{{
+                                medal }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <button
+                            class="bg-transparent border border-gold text-gold px-3 py-1 text-xs cursor-pointer hover:bg-gold hover:text-dark-blue transition-colors btn-toggle"
+                            onclick="toggleDetails(this)">Ver detalles</button>
+                    </div>
+                </div>
+
+                <!-- Details Section -->
+                <div class="match-details hidden bg-black/40 mt-0 w-full p-4 border-t border-border-color">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-6">
+                        <div>
+                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Súbditos
+                                (CS)</label>
+                            <span class="text-gold font-bold text-lg">{{ match.cs }}</span>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Oro</label>
+                            <span class="text-gold font-bold text-lg">{{ match.gold }}</span>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Torretas</label>
+                            <span class="text-gold font-bold text-lg">{{ match.turrets }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Teams -->
+                    <div class="flex flex-wrap gap-4 justify-center">
+                        {% for team in match.teams %}
+                        {% set t_border_color = '' %}
+                        {% set t_text_color = '' %}
+
+                        {# Map API colors to Tailwind theme colors #}
+                        {% if 'team-blue' in team.color_class %}{% set t_border_color = 'border-team-blue' %}{% set
+                        t_text_color = 'text-team-blue' %}
+                        {% elif 'team-red' in team.color_class %}{% set t_border_color = 'border-team-red' %}{% set
+                        t_text_color = 'text-team-red' %}
+                        {% elif 'pool-yellow' in team.color_class %}{% set t_border_color = 'border-pool-yellow' %}{%
+                        set t_text_color = 'text-pool-yellow' %}
+                        {% elif 'pool-blue' in team.color_class %}{% set t_border_color = 'border-pool-blue' %}{% set
+                        t_text_color = 'text-pool-blue' %}
+                        {% elif 'pool-red' in team.color_class %}{% set t_border_color = 'border-pool-red' %}{% set
+                        t_text_color = 'text-pool-red' %}
+                        {% elif 'pool-green' in team.color_class %}{% set t_border_color = 'border-pool-green' %}{% set
+                        t_text_color = 'text-pool-green' %}
+                        {% elif 'pool-orange' in team.color_class %}{% set t_border_color = 'border-pool-orange' %}{%
+                        set t_text_color = 'text-pool-orange' %}
+                        {% elif 'pool-purple' in team.color_class %}{% set t_border_color = 'border-pool-purple' %}{%
+                        set t_text_color = 'text-pool-purple' %}
+                        {% elif 'pool-pink' in team.color_class %}{% set t_border_color = 'border-pool-pink' %}{% set
+                        t_text_color = 'text-pool-pink' %}
+                        {% elif 'pool-aquamarine' in team.color_class %}{% set t_border_color = 'border-pool-aquamarine'
+                        %}{% set t_text_color = 'text-pool-aquamarine' %}
+                        {% endif %}
+
+                        <div
+                            class="bg-black/20 p-3 rounded border-t-[3px] {{ t_border_color }} flex flex-row gap-4 items-start">
+                            <!-- Left: Players -->
+                            <div class="flex flex-col">
+                                <h4 class="m-0 mb-2 text-xs uppercase font-bold {{ t_text_color }}">{{ team.id }}</h4>
+                                {% for p in team.players %}
+                                <div class="flex items-center gap-2 mb-1">
+                                    <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ p.champion }}.png"
+                                        alt="{{ p.champion }}"
+                                        class="w-5 h-5 rounded-full border border-gold object-cover"
+                                        title="{{ p.champion }}">
+
+                                    {% if p.tag %}
+                                    <a href="{{ url_for('match_history', game_name=p.name, tag_line=p.tag) }}"
+                                        class="text-sm text-gray-300 truncate max-w-[120px] no-underline hover:text-gold transition-colors"
+                                        title="Ver historial de {{ p.name }} #{{ p.tag }}">
+                                        {{ p.name }}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-sm text-gray-300 truncate max-w-[120px]" title="Bot/Unknown">{{
+                                        p.name
+                                        }}</span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Right: Objectives -->
+                            {% if team.objectives %}
+                            <div
+                                class="flex flex-col gap-1 text-[0.65rem] text-gray-300 border-l border-white/10 pl-3 min-w-[60px] justify-center h-min mt-6">
+                                <div title="Torres" class="flex items-center gap-1"><span>🏯</span> <span>{{
+                                        team.objectives.tower }}</span></div>
+                                <div title="Barones" class="flex items-center gap-1"><span>👾</span> <span>{{
+                                        team.objectives.baron }}</span></div>
+                                <div title="Dragones" class="flex items-center gap-1"><span>🐉</span> <span>{{
+                                        team.objectives.dragon }}</span></div>
+                                <div title="Kevins (Larvas)" class="flex items-center gap-1"><span>🐛</span> <span>{{
+                                        team.objectives.horde }}</span></div>
+                                <div title="Heraldos" class="flex items-center gap-1"><span>🐞</span> <span>{{
+                                        team.objectives.riftHerald }}</span></div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if matches %}
+        <!-- ===== RANK COMPARISON PANEL ===== -->
+        <div class="bg-medium-blue border border-gold/50 shadow-lg p-6 mt-8">
+            <h3 class="text-xl text-gold font-bold uppercase mb-1 border-b border-gray-700 pb-2">
+                📊 Comparar mis stats con un rango
+            </h3>
+            <p class="text-gray-400 text-sm mb-5">Medias calculadas sobre tus últimas {{ matches|length }} partidas
+                cargadas vs el benchmark del rango elegido.</p>
+
+            <!-- Rank selector -->
+            <div class="flex flex-wrap items-center gap-3 mb-6">
+                <label class="text-xs text-gray-400 uppercase font-bold">Rango objetivo:</label>
+                <select id="rank-select"
+                    class="bg-[#0a0a0c] border border-gray-600 text-gold font-bold p-2 pr-6 focus:outline-none focus:border-gold text-sm cursor-pointer">
+                    <option value="iron">🔩 Hierro</option>
+                    <option value="bronze">🥉 Bronce</option>
+                    <option value="silver" selected>🥈 Plata</option>
+                    <option value="gold">🥇 Oro</option>
+                    <option value="platinum">💠 Platino</option>
+                    <option value="emerald">💚 Esmeralda</option>
+                    <option value="diamond">💎 Diamante</option>
+                    <option value="master">🔮 Maestro</option>
+                    <option value="grandmaster">⚡ Gran Maestro</option>
+                    <option value="challenger">🏆 Challenger</option>
+                </select>
+            </div>
+
+            <!-- Stats bars -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="comparison-bars">
+
+                <!-- CS Bar -->
+                <div>
+                    <div class="flex justify-between text-xs text-gray-400 mb-1 uppercase tracking-wide">
+                        <span>🌾 CS por partida</span>
+                        <span id="cs-label" class="font-bold text-white"></span>
+                    </div>
+                    <div class="relative h-3 bg-black/50 rounded-full overflow-hidden border border-gray-700">
+                        <div id="cs-bar-player"
+                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                            style="width:0%"></div>
+                        <div id="cs-bar-rank" class="absolute top-0 h-full w-[2px] bg-white/70" style="left:0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                        <span>Tú: <span id="cs-player-val" class="font-bold"></span></span>
+                        <span>Rango: <span id="cs-rank-val" class="font-bold"></span></span>
+                    </div>
+                    <div id="cs-verdict" class="text-xs font-bold mt-1"></div>
+                </div>
+
+                <!-- KDA Bar -->
+                <div>
+                    <div class="flex justify-between text-xs text-gray-400 mb-1 uppercase tracking-wide">
+                        <span>⚔️ KDA medio</span>
+                        <span id="kda-label" class="font-bold text-white"></span>
+                    </div>
+                    <div class="relative h-3 bg-black/50 rounded-full overflow-hidden border border-gray-700">
+                        <div id="kda-bar-player"
+                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                            style="width:0%"></div>
+                        <div id="kda-bar-rank" class="absolute top-0 h-full w-[2px] bg-white/70" style="left:0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                        <span>Tú: <span id="kda-player-val" class="font-bold"></span></span>
+                        <span>Rango: <span id="kda-rank-val" class="font-bold"></span></span>
+                    </div>
+                    <div id="kda-verdict" class="text-xs font-bold mt-1"></div>
+                </div>
+
+                <!-- Turrets Bar -->
+                <div>
+                    <div class="flex justify-between text-xs text-gray-400 mb-1 uppercase tracking-wide">
+                        <span>🏯 Torres por partida</span>
+                        <span id="turrets-label" class="font-bold text-white"></span>
+                    </div>
+                    <div class="relative h-3 bg-black/50 rounded-full overflow-hidden border border-gray-700">
+                        <div id="turrets-bar-player"
+                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                            style="width:0%"></div>
+                        <div id="turrets-bar-rank" class="absolute top-0 h-full w-[2px] bg-white/70" style="left:0%">
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                        <span>Tú: <span id="turrets-player-val" class="font-bold"></span></span>
+                        <span>Rango: <span id="turrets-rank-val" class="font-bold"></span></span>
+                    </div>
+                    <div id="turrets-verdict" class="text-xs font-bold mt-1"></div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Embed minimal match stats for JS comparison panel -->
+    {% if matches %}
+    <script>
+        const PLAYER_MATCHES = [
+            {% for m in matches %}
+        { cs: { { m.cs | int } }, kda: { { m.kda } }, turrets: { { m.turrets | int } } } {% if not loop.last %}, {% endif %}
+        {% endfor %}
+        ];
+    </script>
+    {% endif %}
+
+    <script>
+        // ── Toggle match details ──────────────────────────────────────
+        function toggleDetails(btn) {
+            const card = btn.closest('li');
+            const details = card.querySelector('.match-details');
+            details.classList.toggle('hidden');
+            btn.textContent = details.classList.contains('hidden') ? 'Ver detalles' : 'Ocultar';
+        }
+
+        // ── Rank Benchmarks ───────────────────────────────────────────
+        const BENCHMARKS = {
+            iron: { cs: 110, kda: 1.5, turrets: 0.5 },
+            bronze: { cs: 130, kda: 1.8, turrets: 0.7 },
+            silver: { cs: 150, kda: 2.0, turrets: 0.9 },
+            gold: { cs: 170, kda: 2.3, turrets: 1.1 },
+            platinum: { cs: 185, kda: 2.6, turrets: 1.3 },
+            emerald: { cs: 195, kda: 2.9, turrets: 1.4 },
+            diamond: { cs: 205, kda: 3.2, turrets: 1.6 },
+            master: { cs: 215, kda: 3.5, turrets: 1.8 },
+            grandmaster: { cs: 220, kda: 3.8, turrets: 2.0 },
+            challenger: { cs: 230, kda: 4.2, turrets: 2.2 },
+        };
+
+        // ── Update comparison panel ───────────────────────────────────
+        function updateComparison() {
+            if (typeof PLAYER_MATCHES === 'undefined' || PLAYER_MATCHES.length === 0) return;
+
+            const rank = document.getElementById('rank-select').value;
+            const bench = BENCHMARKS[rank];
+
+            // Compute player averages
+            let sumCS = 0, sumKDA = 0, sumTurrets = 0;
+            PLAYER_MATCHES.forEach(m => {
+                sumCS += m.cs || 0;
+                sumKDA += parseFloat(m.kda) || 0;
+                sumTurrets += m.turrets || 0;
+            });
+            const n = PLAYER_MATCHES.length;
+            const avgCS = sumCS / n;
+            const avgKDA = sumKDA / n;
+            const avgTurrets = sumTurrets / n;
+
+            // Max values used to scale bars (always show ref at 80% so there's room)
+            const MAX = {
+                cs: Math.max(avgCS, bench.cs) * 1.25,
+                kda: Math.max(avgKDA, bench.kda) * 1.25,
+                turrets: Math.max(avgTurrets, bench.turrets) * 1.25,
+            };
+
+            function pct(val, max) { return Math.min(100, (val / max) * 100).toFixed(1); }
+
+            function setBar(prefix, playerVal, rankVal, max, decimals) {
+                const playerPct = pct(playerVal, max);
+                const rankPct = pct(rankVal, max);
+                const above = playerVal >= rankVal;
+                const color = above ? '#22c55e' : '#f97316'; // green-500 or orange-500
+
+                document.getElementById(`${prefix}-bar-player`).style.width = playerPct + '%';
+                document.getElementById(`${prefix}-bar-player`).style.background = color;
+                document.getElementById(`${prefix}-bar-rank`).style.left = rankPct + '%';
+
+                document.getElementById(`${prefix}-player-val`).textContent = playerVal.toFixed(decimals);
+                document.getElementById(`${prefix}-rank-val`).textContent = rankVal.toFixed(decimals);
+
+                const diff = Math.abs(playerVal - rankVal).toFixed(decimals);
+                const verdictEl = document.getElementById(`${prefix}-verdict`);
+                if (above) {
+                    verdictEl.textContent = `✅ +${diff} por encima del rango`;
+                    verdictEl.style.color = '#22c55e';
+                } else {
+                    verdictEl.textContent = `⚠️ ${diff} por debajo del rango`;
+                    verdictEl.style.color = '#f97316';
+                }
+            }
+
+            setBar('cs', avgCS, bench.cs, MAX.cs, 1);
+            setBar('kda', avgKDA, bench.kda, MAX.kda, 2);
+            setBar('turrets', avgTurrets, bench.turrets, MAX.turrets, 2);
+        }
+
+        // Init on page load and on rank change
+        if (typeof PLAYER_MATCHES !== 'undefined') {
+            document.addEventListener('DOMContentLoaded', updateComparison);
+            const sel = document.getElementById('rank-select');
+            if (sel) sel.addEventListener('change', updateComparison);
+            // Also run immediately in case DOM is already ready
+            updateComparison();
+        }
+    </script>
+</body>
+
+</html>
