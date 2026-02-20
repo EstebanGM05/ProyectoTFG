@@ -79,6 +79,7 @@ def match_history():
     matches_data = []
     error = None
     player_data = {}
+    winrates = {}
     
     if request.method == 'POST' or request.args.get('game_name'):
         game_name = request.form.get('game_name') or request.args.get('game_name')
@@ -90,7 +91,7 @@ def match_history():
             puuid = get_puuid(game_name, tag_line)
             
             if puuid:
-                match_ids = get_matches(puuid, count=10)
+                match_ids = get_matches(puuid, count=30)
                 
                 for mid in match_ids:
                     details = get_match_details(mid)
@@ -99,13 +100,33 @@ def match_history():
                         if p_data:
                             matches_data.append(p_data)
                 
+                # Sort by timestamp descending (most recent first)
+                matches_data.sort(key=lambda m: m.get('game_timestamp', 0), reverse=True)
+                
+                # Compute per-day winrates
+                from collections import defaultdict
+                day_stats = defaultdict(lambda: {'wins': 0, 'total': 0})
+                for m in matches_data:
+                    d = m['game_date']
+                    day_stats[d]['total'] += 1
+                    if m['win']:
+                        day_stats[d]['wins'] += 1
+                winrates = {
+                    d: {
+                        'wins': s['wins'],
+                        'total': s['total'],
+                        'pct': round(s['wins'] / s['total'] * 100)
+                    }
+                    for d, s in day_stats.items()
+                }
+                
                 player_data = {'game_name': game_name, 'tag_line': tag_line}
             else:
                 error = "No se encontró el usuario. Verifica el Riot ID y el Tag."
         else:
             error = "Por favor ingresa tanto el Nombre como el Tag."
             
-    return render_template('match_history.html', matches=matches_data, error=error, player=player_data)
+    return render_template('match_history.html', matches=matches_data, error=error, player=player_data, winrates=winrates)
 
 @app.route('/friends', methods=['GET', 'POST'])
 def friends():
@@ -197,7 +218,12 @@ def profile():
                 flash("Foto de perfil actualizada.")
                 
     champions = Character.query.order_by(Character.name).all()
-    return render_template('profile.html', user=user, champions=champions)
+    
+    fave_objs = Favorite.query.filter_by(user_id=user.id).all()
+    fave_ids = [int(f.champ_id) for f in fave_objs]
+    fave_champions = Character.query.filter(Character.id.in_(fave_ids)).order_by(Character.name).all()
+    
+    return render_template('profile.html', user=user, champions=champions, fave_champions=fave_champions)
 
 @app.route('/delete_account', methods=['POST'])
 def delete_account():

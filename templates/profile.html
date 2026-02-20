@@ -81,6 +81,37 @@
             {% endif %}
         </div>
 
+        <!-- Favorite Champions -->
+        <div class="mb-8">
+            <h2 class="text-xl text-gold font-bold uppercase border-b border-gray-700 pb-2 mb-4">
+                ⭐ Campeones Favoritos
+            </h2>
+            {% if fave_champions %}
+            <div class="flex flex-wrap gap-3">
+                {% for champ in fave_champions %}
+                <div class="flex flex-col items-center gap-1 group">
+                    <div class="relative">
+                        <img src="{{ url_for('static', filename='img/champions/' + champ.image_url) }}"
+                            alt="{{ champ.name }}"
+                            class="w-14 h-14 object-cover border-2 border-gold/50 group-hover:border-gold transition duration-200">
+                    </div>
+                    <span
+                        class="text-[10px] text-gray-400 group-hover:text-gold transition duration-200 max-w-[56px] truncate text-center">{{
+                        champ.name }}</span>
+                </div>
+                {% endfor %}
+                <a href="/favorites"
+                    class="flex flex-col items-center justify-center w-14 h-14 border-2 border-dashed border-gray-600 hover:border-gold text-gray-500 hover:text-gold transition duration-200 text-xs text-center">
+                    Ver todos
+                </a>
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-sm">No tienes campeones favoritos todavía.
+                <a href="/" class="text-gold hover:underline">Añadir desde el catálogo →</a>
+            </p>
+            {% endif %}
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
 
             <!-- Public Info Section -->

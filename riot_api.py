@@ -204,6 +204,13 @@ def get_participant_data(match_data, puuid):
                 "kda": f"{kda_value:.2f}",
                 "gameMode": game_mode,
                 "gameDuration": info.get("gameDuration", 0),
+                "game_timestamp": info.get("gameCreation", 0),
+                "game_date": __import__('datetime').datetime.fromtimestamp(
+                    info.get("gameCreation", 0) / 1000
+                ).strftime("%Y-%m-%d") if info.get("gameCreation") else "Desconocido",
+                "game_date_display": __import__('datetime').datetime.fromtimestamp(
+                    info.get("gameCreation", 0) / 1000
+                ).strftime("%d/%m/%Y") if info.get("gameCreation") else "Desconocido",
                 "cs": cs,
                 "gold": gold,
                 "turrets": turret_kills,

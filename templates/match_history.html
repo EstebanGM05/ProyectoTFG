@@ -34,7 +34,8 @@
                     class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Campeones
                     en general</a>
                 <a href="/favorites"
-                    class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Campeones que juego</a>
+                    class="text-gold no-underline font-bold uppercase text-sm hover:text-white transition-colors">Campeones
+                    que juego</a>
             </div>
             <div>
                 <a href="/"
@@ -74,164 +75,215 @@
         {% endif %}
 
         {% if matches %}
-        <h3 class="text-center text-gold text-xl font-bold mb-4">Últimas 10 Partidas</h3>
-        <ul class="list-none p-0">
-            {% for match in matches %}
-            <li
-                class="match-card flex flex-col mb-3 border border-border-color border-l-[5px] {% if match.win %}bg-win border-l-win-border{% else %}bg-loss border-l-loss-border{% endif %}">
+        <h3 class="text-center text-gold text-xl font-bold mb-6">Últimas {{ matches|length }} Partidas</h3>
 
-                <!-- Main Row -->
-                <div class="flex flex-col md:flex-row justify-between items-center w-full p-4 md:px-6">
-                    <!-- Champ Info & Image -->
-                    <div class="flex items-center gap-4 mb-4 md:mb-0 w-full md:w-auto">
-                        <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ match.championName }}.png"
-                            alt="{{ match.championName }}"
-                            class="w-[20%] md:w-16 h-auto rounded border-2 border-gold shadow-lg object-cover">
+        <!-- Two-column layout: match list + daily winrate sidebar -->
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
 
-                        <div class="text-left">
-                            <div class="font-bold text-lg text-gold leading-tight">{{ match.championName }}</div>
-                            <div class="text-xs font-normal text-gray-400 uppercase mt-0.5">{{ match.gameMode }}</div>
-                        </div>
-                    </div>
+            <!-- LEFT: Matches grouped by day -->
+            <div class="flex-1 min-w-0">
+                {% set current_day = namespace(value='') %}
+                {% for match in matches %}
 
-                    <!-- Result -->
-                    <div class="mb-4 md:mb-0">
-                        <span class="font-bold uppercase tracking-wide text-lg">
-                            {{ 'VICTORIA' if match.win else 'DERROTA' }}
-                        </span>
-                    </div>
-
-                    <!-- KDA & Medals -->
-                    <div class="text-center md:text-right flex flex-col items-center md:items-end">
-                        <span class="font-mono text-xl tracking-wider">{{ match.kills }} / {{ match.deaths }} / {{
-                            match.assists }}</span>
-                        <span class="text-xs text-gray-400 block mb-1">KDA: {{ match.kda }}</span>
-
-                        <div class="flex gap-1.5 mt-1 flex-wrap justify-center md:justify-end mb-2">
-                            {% for medal in match.medals %}
-                            {% set m_class = '' %}
-                            {% if medal == 'Killer' %}{% set m_class = 'bg-medal-killer text-black' %}
-                            {% elif medal == 'Feeder' %}{% set m_class = 'bg-medal-feeder text-white' %}
-                            {% elif medal == 'Asistente' %}{% set m_class = 'bg-medal-assist text-black' %}
-                            {% elif medal == 'Farmeador' %}{% set m_class = 'bg-medal-farm text-black' %}
-                            {% elif medal == 'Destructor' %}{% set m_class = 'bg-medal-destructor text-black' %}
-                            {% elif medal == 'Pentakill' %}{% set m_class = 'bg-pentakill text-white border border-white
-                            shadow-[0_0_5px_#ffcc00]' %}
-                            {% elif medal == 'PrimeraSangre' %}{% set m_class = 'bg-medal-firstblood text-white' %}
-                            {% elif medal == 'Inmortal' %}{% set m_class = 'bg-medal-immortal text-black' %}
-                            {% elif medal == 'Visionario' %}{% set m_class = 'bg-medal-visionary text-white' %}
-                            {% elif medal == 'Carry' %}{% set m_class = 'bg-medal-carry text-white font-black' %}
-                            {% endif %}
-                            <span
-                                class="text-[0.65rem] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight shadow-sm {{ m_class }}">{{
-                                medal }}</span>
-                            {% endfor %}
-                        </div>
-
-                        <button
-                            class="bg-transparent border border-gold text-gold px-3 py-1 text-xs cursor-pointer hover:bg-gold hover:text-dark-blue transition-colors btn-toggle"
-                            onclick="toggleDetails(this)">Ver detalles</button>
-                    </div>
+                {# Day header when the day changes #}
+                {% if match.game_date != current_day.value %}
+                {% set current_day.value = match.game_date %}
+                {% set wr = winrates[match.game_date] %}
+                <div class="flex items-center gap-3 mt-6 mb-2 first:mt-0">
+                    <span class="text-gold font-bold text-sm uppercase tracking-widest">{{ match.game_date_display
+                        }}</span>
+                    <div class="flex-1 h-px bg-gold/20"></div>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded
+                                {% if wr.pct >= 50 %}bg-win-border/30 text-green-400 border border-win-border/40
+                                {% else %}bg-loss-border/20 text-red-400 border border-loss-border/30{% endif %}">
+                        {{ wr.wins }}V {{ wr.total - wr.wins }}D · {{ wr.pct }}%
+                    </span>
                 </div>
+                {% endif %}
 
-                <!-- Details Section -->
-                <div class="match-details hidden bg-black/40 mt-0 w-full p-4 border-t border-border-color">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-6">
-                        <div>
-                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Súbditos
-                                (CS)</label>
-                            <span class="text-gold font-bold text-lg">{{ match.cs }}</span>
-                        </div>
-                        <div>
-                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Oro</label>
-                            <span class="text-gold font-bold text-lg">{{ match.gold }}</span>
-                        </div>
-                        <div>
-                            <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Torretas</label>
-                            <span class="text-gold font-bold text-lg">{{ match.turrets }}</span>
-                        </div>
-                    </div>
+                <li class="match-card flex flex-col mb-2 border border-border-color border-l-[5px] list-none
+                        {% if match.win %}bg-win border-l-win-border{% else %}bg-loss border-l-loss-border{% endif %}">
 
-                    <!-- Teams -->
-                    <div class="flex flex-wrap gap-4 justify-center">
-                        {% for team in match.teams %}
-                        {% set t_border_color = '' %}
-                        {% set t_text_color = '' %}
+                    <!-- Main Row -->
+                    <div class="flex flex-col md:flex-row justify-between items-center w-full p-4 md:px-6">
+                        <!-- Champ Info & Image -->
+                        <div class="flex items-center gap-4 mb-4 md:mb-0 w-full md:w-auto">
+                            <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ match.championName }}.png"
+                                alt="{{ match.championName }}"
+                                class="w-[20%] md:w-14 h-auto rounded border-2 border-gold shadow-lg object-cover">
 
-                        {# Map API colors to Tailwind theme colors #}
-                        {% if 'team-blue' in team.color_class %}{% set t_border_color = 'border-team-blue' %}{% set
-                        t_text_color = 'text-team-blue' %}
-                        {% elif 'team-red' in team.color_class %}{% set t_border_color = 'border-team-red' %}{% set
-                        t_text_color = 'text-team-red' %}
-                        {% elif 'pool-yellow' in team.color_class %}{% set t_border_color = 'border-pool-yellow' %}{%
-                        set t_text_color = 'text-pool-yellow' %}
-                        {% elif 'pool-blue' in team.color_class %}{% set t_border_color = 'border-pool-blue' %}{% set
-                        t_text_color = 'text-pool-blue' %}
-                        {% elif 'pool-red' in team.color_class %}{% set t_border_color = 'border-pool-red' %}{% set
-                        t_text_color = 'text-pool-red' %}
-                        {% elif 'pool-green' in team.color_class %}{% set t_border_color = 'border-pool-green' %}{% set
-                        t_text_color = 'text-pool-green' %}
-                        {% elif 'pool-orange' in team.color_class %}{% set t_border_color = 'border-pool-orange' %}{%
-                        set t_text_color = 'text-pool-orange' %}
-                        {% elif 'pool-purple' in team.color_class %}{% set t_border_color = 'border-pool-purple' %}{%
-                        set t_text_color = 'text-pool-purple' %}
-                        {% elif 'pool-pink' in team.color_class %}{% set t_border_color = 'border-pool-pink' %}{% set
-                        t_text_color = 'text-pool-pink' %}
-                        {% elif 'pool-aquamarine' in team.color_class %}{% set t_border_color = 'border-pool-aquamarine'
-                        %}{% set t_text_color = 'text-pool-aquamarine' %}
-                        {% endif %}
-
-                        <div
-                            class="bg-black/20 p-3 rounded border-t-[3px] {{ t_border_color }} flex flex-row gap-4 items-start">
-                            <!-- Left: Players -->
-                            <div class="flex flex-col">
-                                <h4 class="m-0 mb-2 text-xs uppercase font-bold {{ t_text_color }}">{{ team.id }}</h4>
-                                {% for p in team.players %}
-                                <div class="flex items-center gap-2 mb-1">
-                                    <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ p.champion }}.png"
-                                        alt="{{ p.champion }}"
-                                        class="w-5 h-5 rounded-full border border-gold object-cover"
-                                        title="{{ p.champion }}">
-
-                                    {% if p.tag %}
-                                    <a href="{{ url_for('match_history', game_name=p.name, tag_line=p.tag) }}"
-                                        class="text-sm text-gray-300 truncate max-w-[120px] no-underline hover:text-gold transition-colors"
-                                        title="Ver historial de {{ p.name }} #{{ p.tag }}">
-                                        {{ p.name }}
-                                    </a>
-                                    {% else %}
-                                    <span class="text-sm text-gray-300 truncate max-w-[120px]" title="Bot/Unknown">{{
-                                        p.name
-                                        }}</span>
-                                    {% endif %}
+                            <div class="text-left">
+                                <div class="font-bold text-base text-gold leading-tight">{{ match.championName }}</div>
+                                <div class="text-xs font-normal text-gray-400 uppercase mt-0.5">{{ match.gameMode }}
                                 </div>
+                                <div class="text-[10px] text-gray-500 mt-0.5">🕐 {{ match.game_date_display }}</div>
+                            </div>
+                        </div>
+
+                        <!-- Result -->
+                        <div class="mb-4 md:mb-0">
+                            <span class="font-bold uppercase tracking-wide text-lg">
+                                {{ 'VICTORIA' if match.win else 'DERROTA' }}
+                            </span>
+                        </div>
+
+                        <!-- KDA & Medals -->
+                        <div class="text-center md:text-right flex flex-col items-center md:items-end">
+                            <span class="font-mono text-xl tracking-wider">{{ match.kills }} / {{ match.deaths }} / {{
+                                match.assists }}</span>
+                            <span class="text-xs text-gray-400 block mb-1">KDA: {{ match.kda }}</span>
+
+                            <div class="flex gap-1.5 mt-1 flex-wrap justify-center md:justify-end mb-2">
+                                {% for medal in match.medals %}
+                                {% set m_class = '' %}
+                                {% if medal == 'Killer' %}{% set m_class = 'bg-medal-killer text-black' %}
+                                {% elif medal == 'Feeder' %}{% set m_class = 'bg-medal-feeder text-white' %}
+                                {% elif medal == 'Asistente' %}{% set m_class = 'bg-medal-assist text-black' %}
+                                {% elif medal == 'Farmeador' %}{% set m_class = 'bg-medal-farm text-black' %}
+                                {% elif medal == 'Destructor' %}{% set m_class = 'bg-medal-destructor text-black' %}
+                                {% elif medal == 'Pentakill' %}{% set m_class = 'bg-pentakill text-white border
+                                border-white shadow-[0_0_5px_#ffcc00]' %}
+                                {% elif medal == 'PrimeraSangre' %}{% set m_class = 'bg-medal-firstblood text-white' %}
+                                {% elif medal == 'Inmortal' %}{% set m_class = 'bg-medal-immortal text-black' %}
+                                {% elif medal == 'Visionario' %}{% set m_class = 'bg-medal-visionary text-white' %}
+                                {% elif medal == 'Carry' %}{% set m_class = 'bg-medal-carry text-white font-black' %}
+                                {% endif %}
+                                <span
+                                    class="text-[0.65rem] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight shadow-sm {{ m_class }}">{{
+                                    medal }}</span>
                                 {% endfor %}
                             </div>
 
-                            <!-- Right: Objectives -->
-                            {% if team.objectives %}
-                            <div
-                                class="flex flex-col gap-1 text-[0.65rem] text-gray-300 border-l border-white/10 pl-3 min-w-[60px] justify-center h-min mt-6">
-                                <div title="Torres" class="flex items-center gap-1"><span>🏯</span> <span>{{
-                                        team.objectives.tower }}</span></div>
-                                <div title="Barones" class="flex items-center gap-1"><span>👾</span> <span>{{
-                                        team.objectives.baron }}</span></div>
-                                <div title="Dragones" class="flex items-center gap-1"><span>🐉</span> <span>{{
-                                        team.objectives.dragon }}</span></div>
-                                <div title="Kevins (Larvas)" class="flex items-center gap-1"><span>🐛</span> <span>{{
-                                        team.objectives.horde }}</span></div>
-                                <div title="Heraldos" class="flex items-center gap-1"><span>🐞</span> <span>{{
-                                        team.objectives.riftHerald }}</span></div>
+                            <button
+                                class="bg-transparent border border-gold text-gold px-3 py-1 text-xs cursor-pointer hover:bg-gold hover:text-dark-blue transition-colors btn-toggle"
+                                onclick="toggleDetails(this)">Ver detalles</button>
+                        </div>
+                    </div>
+
+                    <!-- Details Section -->
+                    <div class="match-details hidden bg-black/40 mt-0 w-full p-4 border-t border-border-color">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-6">
+                            <div>
+                                <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Súbditos
+                                    (CS)</label>
+                                <span class="text-gold font-bold text-lg">{{ match.cs }}</span>
                             </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Oro</label>
+                                <span class="text-gold font-bold text-lg">{{ match.gold }}</span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs mb-1 uppercase tracking-wide">Torretas</label>
+                                <span class="text-gold font-bold text-lg">{{ match.turrets }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Teams -->
+                        <div class="flex flex-wrap gap-4 justify-center">
+                            {% for team in match.teams %}
+                            {% set t_border_color = '' %}
+                            {% set t_text_color = '' %}
+                            {% if 'team-blue' in team.color_class %}{% set t_border_color = 'border-team-blue' %}{% set
+                            t_text_color = 'text-team-blue' %}
+                            {% elif 'team-red' in team.color_class %}{% set t_border_color = 'border-team-red' %}{% set
+                            t_text_color = 'text-team-red' %}
+                            {% elif 'pool-yellow' in team.color_class %}{% set t_border_color = 'border-pool-yellow'
+                            %}{% set t_text_color = 'text-pool-yellow' %}
+                            {% elif 'pool-blue' in team.color_class %}{% set t_border_color = 'border-pool-blue' %}{%
+                            set t_text_color = 'text-pool-blue' %}
+                            {% elif 'pool-red' in team.color_class %}{% set t_border_color = 'border-pool-red' %}{% set
+                            t_text_color = 'text-pool-red' %}
+                            {% elif 'pool-green' in team.color_class %}{% set t_border_color = 'border-pool-green' %}{%
+                            set t_text_color = 'text-pool-green' %}
+                            {% elif 'pool-orange' in team.color_class %}{% set t_border_color = 'border-pool-orange'
+                            %}{% set t_text_color = 'text-pool-orange' %}
+                            {% elif 'pool-purple' in team.color_class %}{% set t_border_color = 'border-pool-purple'
+                            %}{% set t_text_color = 'text-pool-purple' %}
+                            {% elif 'pool-pink' in team.color_class %}{% set t_border_color = 'border-pool-pink' %}{%
+                            set t_text_color = 'text-pool-pink' %}
+                            {% elif 'pool-aquamarine' in team.color_class %}{% set t_border_color =
+                            'border-pool-aquamarine' %}{% set t_text_color = 'text-pool-aquamarine' %}
                             {% endif %}
+
+                            <div
+                                class="bg-black/20 p-3 rounded border-t-[3px] {{ t_border_color }} flex flex-row gap-4 items-start">
+                                <!-- Left: Players -->
+                                <div class="flex flex-col">
+                                    <h4 class="m-0 mb-2 text-xs uppercase font-bold {{ t_text_color }}">{{ team.id }}
+                                    </h4>
+                                    {% for p in team.players %}
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <img src="https://ddragon.leagueoflegends.com/cdn/14.3.1/img/champion/{{ p.champion }}.png"
+                                            alt="{{ p.champion }}"
+                                            class="w-5 h-5 rounded-full border border-gold object-cover"
+                                            title="{{ p.champion }}">
+                                        {% if p.tag %}
+                                        <a href="{{ url_for('match_history', game_name=p.name, tag_line=p.tag) }}"
+                                            class="text-sm text-gray-300 truncate max-w-[120px] no-underline hover:text-gold transition-colors"
+                                            title="Ver historial de {{ p.name }} #{{ p.tag }}">{{ p.name }}</a>
+                                        {% else %}
+                                        <span class="text-sm text-gray-300 truncate max-w-[120px]"
+                                            title="Bot/Unknown">{{ p.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <!-- Right: Objectives -->
+                                {% if team.objectives %}
+                                <div
+                                    class="flex flex-col gap-1 text-[0.65rem] text-gray-300 border-l border-white/10 pl-3 min-w-[60px] justify-center h-min mt-6">
+                                    <div title="Torres" class="flex items-center gap-1"><span>🏯</span> <span>{{
+                                            team.objectives.tower }}</span></div>
+                                    <div title="Barones" class="flex items-center gap-1"><span>👾</span> <span>{{
+                                            team.objectives.baron }}</span></div>
+                                    <div title="Dragones" class="flex items-center gap-1"><span>�</span> <span>{{
+                                            team.objectives.dragon }}</span></div>
+                                    <div title="Kevins" class="flex items-center gap-1"><span>🐛</span> <span>{{
+                                            team.objectives.horde }}</span></div>
+                                    <div title="Heraldos" class="flex items-center gap-1"><span>�</span> <span>{{
+                                            team.objectives.riftHerald }}</span></div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </div>
+
+            <!-- RIGHT: Daily winrate sidebar -->
+            <div class="lg:w-52 shrink-0">
+                <div class="bg-medium-blue border border-gold/40 p-4 sticky top-20">
+                    <h4
+                        class="text-gold font-bold uppercase text-xs tracking-widest mb-4 border-b border-gray-700 pb-2">
+                        � Winrate por Día
+                    </h4>
+                    <div class="flex flex-col gap-3">
+                        {% for day, wr in winrates.items() %}
+                        {% set pct = wr.pct %}
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-400">{{ day[8:] }}/{{ day[5:7] }}/{{ day[:4] }}</span>
+                                <span
+                                    class="font-bold {% if pct >= 50 %}text-green-400{% else %}text-red-400{% endif %}">{{
+                                    pct }}%</span>
+                            </div>
+                            <div class="h-2 bg-black/50 rounded-full overflow-hidden border border-gray-700">
+                                <div class="h-full rounded-full transition-all duration-500 {% if pct >= 50 %}bg-green-500{% else %}bg-red-500{% endif %}"
+                                    style="width: {{ pct }}%"></div>
+                            </div>
+                            <div class="text-[10px] text-gray-500 mt-0.5">{{ wr.wins }}V · {{ wr.total - wr.wins }}D ·
+                                {{ wr.total }} partidas</div>
                         </div>
                         {% endfor %}
                     </div>
                 </div>
-            </li>
-            {% endfor %}
-        </ul>
+            </div>
+
+        </div><!-- end two-column -->
         {% endif %}
+
 
         {% if matches %}
         <!-- ===== RANK COMPARISON PANEL ===== -->
